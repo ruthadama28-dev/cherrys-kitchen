@@ -1,0 +1,200 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum OrderStatus {
+  ORDER_RECEIVED
+  ORDER_CONFIRMED
+  PREPARING_FOOD
+  READY_FOR_PICKUP
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  CASH_ON_DELIVERY
+}
+
+enum CouponType {
+  PERCENTAGE
+  FIXED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  phone         String?
+  password      String
+  role          Role      @default(CUSTOMER)
+  profilePhoto  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  addresses     Address[]
+  orders        Order[]
+  reviews       Review[]
+  notifications Notification[]
+  cart          Cart?
+}
+
+model Address {
+  id                 String   @id @default(cuid())
+  userId             String
+  houseNumber        String
+  street             String
+  area               String
+  city               String
+  state              String
+  landmark           String?
+  deliveryInstructions String?
+  createdAt          DateTime @default(now())
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders             Order[]
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String?
+  image       String?
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  products    Product[]
+}
+
+model Product {
+  id          String    @id @default(cuid())
+  categoryId  String
+  name        String
+  description String
+  price       Int
+  image       String?
+  ingredients String?
+  available   Boolean   @default(true)
+  rating      Float     @default(0)
+  reviewCount Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  options     ProductOption[]
+  reviews     Review[]
+  orderItems  OrderItem[]
+  cartItems   CartItem[]
+}
+
+model ProductOption {
+  id        String   @id @default(cuid())
+  productId String
+  name      String
+  price     Int      @default(0)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model CartItem {
+  id              String   @id @default(cuid())
+  cartId          String
+  productId       String
+  quantity        Int      @default(1)
+  selectedOptions String?
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cart            Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+}
+
+model Order {
+  id             String        @id @default(cuid())
+  orderNumber    String        @unique
+  userId         String
+  addressId      String?
+  subtotal       Int
+  deliveryFee    Int
+  discount       Int
+  total          Int
+  paymentStatus  PaymentStatus @default(PENDING)
+  orderStatus    OrderStatus   @default(ORDER_RECEIVED)
+  paymentReference String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  address        Address?      @relation(fields: [addressId], references: [id])
+  items          OrderItem[]
+  reviews        Review[]
+}
+
+model OrderItem {
+  id              String   @id @default(cuid())
+  orderId         String
+  productId       String
+  productName     String
+  quantity        Int
+  price           Int
+  selectedOptions String?
+  product         Product  @relation(fields: [productId], references: [id])
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  orderId   String?
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  order     Order?   @relation(fields: [orderId], references: [id])
+}
+
+model Coupon {
+  id            String      @id @default(cuid())
+  code          String      @unique
+  discountType  CouponType
+  discountValue Int
+  minimumOrder  Int
+  expiryDate    DateTime
+  active        Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model DeliverySettings {
+  id                 String   @id @default(cuid())
+  zoneName           String
+  deliveryFee        Int
+  freeDeliveryThreshold Int
+  estimatedMinutes   Int
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}

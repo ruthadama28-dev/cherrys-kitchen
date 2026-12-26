@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Link, NavLink, useNavigate } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, Link, NavLink, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -650,8 +650,6 @@ function AccountPage({ auth, setAuth }) {
           <nav className="main-nav">
             <NavLink to="/" className={({ isActive }) => isActive ? 'active' : ''}>Home</NavLink>
             <NavLink to="/menu" className={({ isActive }) => isActive ? 'active' : ''}>Menu</NavLink>
-            <NavLink to="/cart" className={({ isActive }) => isActive ? 'active' : ''}>About</NavLink>
-            <NavLink to="/checkout" className={({ isActive }) => isActive ? 'active' : ''}>Reviews</NavLink>
             <NavLink to="/contact" className={({ isActive }) => isActive ? 'active' : ''}>Contact</NavLink>
           </nav>
 
@@ -1148,10 +1146,8 @@ function ContactPage() {
         <nav className="main-nav">
           <NavLink to="/" className={({ isActive }) => isActive ? 'active' : ''}>Home</NavLink>
           <NavLink to="/menu" className={({ isActive }) => isActive ? 'active' : ''}>Menu</NavLink>
-          <NavLink to="/cart" className={({ isActive }) => isActive ? 'active' : ''}>About</NavLink>
-          <NavLink to="/checkout" className={({ isActive }) => isActive ? 'active' : ''}>Reviews</NavLink>
           <NavLink to="/contact" className={({ isActive }) => isActive ? 'active' : ''}>Contact</NavLink>
-        </nav>
+          </nav>
 
         <div className="header-actions">
           <button className="icon-btn" aria-label="Search"><Search size={18} /></button>
@@ -1287,8 +1283,6 @@ function ContactPage() {
           <ul>
             <li>Home</li>
             <li>Menu</li>
-            <li>About Us</li>
-            <li>Reviews</li>
             <li>Contact Us</li>
           </ul>
         </div>
